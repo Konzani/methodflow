@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Header, Footer } from "@/components/Chrome";
 import Link from "next/link";
+import { SITE } from "@/lib/site";
 
 export const metadata: Metadata = { 
   title: "Privacy Policy",
@@ -45,7 +46,7 @@ export default function Privacy() {
         <h2 style={{ fontSize: 22, margin: "28px 0 8px" }}>7. Contact Us</h2>
         <p>
           If you have any questions about this Privacy Policy, your data, or wish to request manual data deletion, please reach out via our <Link href="/contact" style={{ fontWeight: 600, color: "var(--accent)" }}>Contact Form</Link>. 
-          You may also email us directly at <a href="mailto:methodflow@geodesia.online" style={{ fontWeight: 600, color: "var(--accent)" }}>methodflow@geodesia.online</a>.
+          You may also email us directly at <a href={`mailto:${SITE.email}`} style={{ fontWeight: 600, color: "var(--accent)" }}>{SITE.email}</a>.
         </p>
       </main>
       <Footer />

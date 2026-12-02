@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { Header, Footer } from "@/components/Chrome";
 import Link from "next/link";
+import { SITE } from "@/lib/site";
 
 export default function ContactPage() {
   const [form, setForm] = useState({ name: "", email: "", message: "" });
@@ -102,7 +103,7 @@ export default function ContactPage() {
         )}
 
         <p style={{ marginTop: 32, fontSize: 14 }}>
-          Alternatively, you can email us directly at <a href="mailto:methodflow@geodesia.online">methodflow@geodesia.online</a>.
+          Alternatively, you can email us directly at <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.
         </p>
       </main>
       <Footer />

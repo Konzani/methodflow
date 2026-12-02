@@ -7,7 +7,7 @@ export const runtime = "nodejs";
 
 // ==========================================
 // DIAGNOSTIC GET ROUTE
-// Visit: https://methodflow.geodesia.online/api/lemonsqueezy/checkout
+// Visit: https://methodflow.alethevis.org/api/lemonsqueezy/checkout
 // ==========================================
 export async function GET() {
   return Response.json({

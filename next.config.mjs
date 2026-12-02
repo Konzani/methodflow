@@ -41,4 +41,15 @@ export default {
       },
     ];
   },
+  // The canonical host moved from the Geodesia domain to methodflow.alethevis.org.
+  // If either legacy host is still attached to this deployment, send it to the new host
+  // with a permanent redirect so search engines consolidate signals instead of splitting them.
+  async redirects() {
+    return ["methodflow.geodesia.online", "flowchart.geodesia.online"].map((host) => ({
+      source: "/:path*",
+      has: [{ type: "host", value: host }],
+      destination: "https://methodflow.alethevis.org/:path*",
+      permanent: true,
+    }));
+  },
 };

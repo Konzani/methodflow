@@ -2,6 +2,7 @@ import { NextRequest } from "next/server";
 import { z } from "zod";
 import { ipOf, limit } from "@/lib/ratelimit";
 import { fail, ok } from "@/lib/http";
+import { SITE } from "@/lib/site";
 
 export const runtime = "nodejs";
 
@@ -41,8 +42,8 @@ export async function POST(req: NextRequest) {
         Authorization: `Bearer ${apiKey}`,
       },
       body: JSON.stringify({
-        from: "MethodFlow Contact <contact@methodflow.geodesia.online>",
-        to: "methodflow@geodesia.online",
+        from: process.env.CONTACT_FROM_EMAIL || "MethodFlow Contact <contact@alethevis.org>",
+        to: process.env.CONTACT_TO_EMAIL || SITE.email,
         subject: `New message from ${p.data.name}`,
         reply_to: p.data.email,
         html: `

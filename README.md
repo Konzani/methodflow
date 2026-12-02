@@ -1,8 +1,8 @@
-# MethodFlow
+# MethodFlow AI
 
 Methodology flowchart maker for theses and research papers.
 
-Live: **https://methodflow.geodesia.online**
+Live: **https://methodflow.alethevis.org**
 
 A web tool that turns a research methodology paragraph into an editable, thesis-ready flowchart. Built for students, supervisors, and researchers who need PRISMA, CONSORT, quantitative, qualitative, and mixed-methods diagrams that export cleanly to Word, PDF, SVG, and LaTeX.
 
