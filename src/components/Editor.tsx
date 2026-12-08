@@ -54,6 +54,7 @@ import { UpgradeModal } from "@/components/UpgradeModal";
 import { createClient } from "@/lib/supabase/client";
 import type { User } from "@supabase/supabase-js";
 import { useRouter } from "next/navigation";
+import { OFFLINE, offlineDraft } from "@/lib/offline";
 
 type D = { label: string; shape: Shape; fill?: string; stroke?: string; text?: string; w?: number; h?: number };
 const ML: Record<Method, string> = {
@@ -373,6 +374,11 @@ function Inner() {
   }
 
   useEffect(() => {
+    if (OFFLINE) {
+      applyPlan("pro");
+      planReady.current = Promise.resolve();
+      return;
+    }
     const supabase = createClient();
     let done: () => void = () => {};
     planReady.current = new Promise<void>((r) => (done = r));
@@ -426,13 +432,17 @@ function Inner() {
         return;
       }
       if (id) {
-        const supabase = createClient();
-        const { data, error } = await supabase.from("diagrams").select("ir").eq("id", id).single();
-        if (!error && data?.ir) {
-          setCloudId(id);
-          useDiagram.getState().load(data.ir);
-          booted.current = true;
-          return;
+        if (OFFLINE) {
+          setMsg("Cloud diagrams are not available in the offline app. Showing your local draft.");
+        } else {
+          const supabase = createClient();
+          const { data, error } = await supabase.from("diagrams").select("ir").eq("id", id).single();
+          if (!error && data?.ir) {
+            setCloudId(id);
+            useDiagram.getState().load(data.ir);
+            booted.current = true;
+            return;
+          }
         }
       }
       const tpl = t ? getTemplate(t) : undefined;
@@ -567,10 +577,14 @@ function Inner() {
     setRefineText("");
     setUploadedFile(null);
     setPanel(openCreate ? "l" : null);
-    window.history.replaceState(null, "", "/app");
+    window.history.replaceState(null, "", OFFLINE ? "/" : "/app");
   }
 
   async function saveCloud() {
+    if (OFFLINE) {
+      setMsg("Cloud save is not available offline. Your work autosaves on this device.");
+      return;
+    }
     if (!user) {
       setMsg("Please sign in to save to the cloud.");
       window.location.href = "/login";
@@ -617,6 +631,24 @@ function Inner() {
     setGenError(null);
     startProgress(GEN_STAGES);
     let ok = false;
+    if (OFFLINE) {
+      try {
+        const draft = offlineDraft(text, method);
+        const g = useDiagram.getState();
+        g.commit(layout(withStyle(draft, g.ir.meta)));
+        useDiagram.setState((x) => ({ rev: x.rev + 1 }));
+        setMsg("Offline draft created on this device. Review and edit every step against your own method.");
+        setPanel(null);
+        setGenError(null);
+        ok = true;
+      } catch (e) {
+        console.error("[offline] draft failed", e);
+        setGenError({ title: "Couldn't build the offline draft", detail: "Your current diagram is unchanged. Try a different design or paste shorter text.", retryable: false });
+      } finally {
+        finishProgress(ok);
+      }
+      return;
+    }
     try {
       const ctrl = new AbortController();
       const timer = setTimeout(() => ctrl.abort(), 130_000);
@@ -688,6 +720,10 @@ function Inner() {
 
   async function upload(file?: File) {
     if (!file) return;
+    if (OFFLINE) {
+      setMsg("Document upload is not available in the offline app. Paste your methodology text instead.");
+      return;
+    }
     if (plan === "free") {
       openUpgrade("feature");
       return;
@@ -757,6 +793,10 @@ function Inner() {
   }
 
   async function runRefine(instruction: string, clearAfter: boolean) {
+    if (OFFLINE) {
+      setMsg("AI refinement is not available in the offline app. Edit the affected step directly on the canvas.");
+      return;
+    }
     if (!instruction.trim()) return;
     const seq = ++aiSeq.current;
     setBusy(true);
@@ -864,6 +904,10 @@ function Inner() {
   async function share() {
     setMenu(false);
     setMsg("");
+    if (OFFLINE) {
+      setMsg("Read-only share links are not available in the offline app.");
+      return;
+    }
     try {
       const r = await fetch("/api/share", {
         method: "POST",
@@ -915,6 +959,11 @@ function Inner() {
         <span className="status" role="status">
           {status}
         </span>
+        {OFFLINE && (
+          <span className="note" title="Runs entirely on this device" style={{ marginLeft: 4, fontSize: 12 }}>
+            ● Offline
+          </span>
+        )}
         <span className="sp" />
         <button className="m-only" onClick={() => setPanel(panel === "l" ? null : "l")}>
           Create
@@ -922,9 +971,11 @@ function Inner() {
         <button className="m-only" onClick={() => setPanel(panel === "r" ? null : "r")}>
           Edit
         </button>
-        <button onClick={saveCloud} disabled={busy} style={{ color: "var(--accent)", borderColor: "var(--accent)" }}>
-          Save to Cloud
-        </button>
+        {!OFFLINE && (
+          <button onClick={saveCloud} disabled={busy} style={{ color: "var(--accent)", borderColor: "var(--accent)" }}>
+            Save to Cloud
+          </button>
+        )}
         <button onClick={() => startNewProject(true, true)} disabled={busy} title="Start a fresh diagram (old draft is cleared)">
           New
         </button>
@@ -937,7 +988,7 @@ function Inner() {
         <button onClick={s.relayout}>Auto-layout</button>
         <button onClick={() => setShowGuide(!showGuide)}>{showGuide ? "Hide A4" : "Show A4"}</button>
 
-        {user ? (
+        {!OFFLINE && (user ? (
           <div className="row" style={{ alignItems: "center", gap: 8, marginLeft: 8 }}>
             <Link
               href="/dashboard"
@@ -959,7 +1010,7 @@ function Inner() {
           >
             Sign in
           </Link>
-        )}
+        ))}
 
         <div className="menu">
           <button className="pri" aria-expanded={menu} onClick={() => setMenu(!menu)}>
@@ -981,9 +1032,11 @@ function Inner() {
                 </button>
               ))}
               <hr />
-              <button role="menuitem" onClick={share}>
-                Create read-only link
-              </button>
+              {!OFFLINE && (
+                <button role="menuitem" onClick={share}>
+                  Create read-only link
+                </button>
+              )}
             </div>
           )}
         </div>
@@ -1087,7 +1140,12 @@ function Inner() {
           </div>
         )}
 
-        <h2>Generate from your method</h2>
+        <h2>{OFFLINE ? "Generate an offline draft" : "Generate from your method"}</h2>
+        {OFFLINE && (
+          <p className="note" style={{ marginTop: -2, marginBottom: 12 }}>
+            No internet needed. MethodFlow builds a draft from its built-in design blueprint; verify and edit every step.
+          </p>
+        )}
         <label className="f">
           Research design
           <select value={method} onChange={(e) => setMethod(e.target.value as RequestMethod)}>
@@ -1135,9 +1193,10 @@ function Inner() {
           </button>
         </div>
         <button className="pri wide" onClick={gen} disabled={busy}>
-          {busy ? "Generating…" : "Generate flowchart"}
+          {busy ? "Generating…" : OFFLINE ? "Generate offline draft" : "Generate flowchart"}
         </button>
 
+        {!OFFLINE && (
         <div style={{ marginTop: 8, marginBottom: 24, textAlign: "center" }}>
           <label
             style={{
@@ -1173,7 +1232,10 @@ function Inner() {
             diagram.
           </p>
         </div>
+        )}
 
+        {!OFFLINE && (
+        <>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginTop: 16 }}>
           <h2 style={{ margin: 0 }}>Refine with MethodFlow AI</h2>
           <button
@@ -1196,6 +1258,8 @@ function Inner() {
         <button className="wide" onClick={doRefine} disabled={busy || !refineText.trim()}>
           {busy ? "Refining…" : "Apply Edit"}
         </button>
+        </>
+        )}
 
         {msg && (
           <p className="note" role="status" style={{ marginTop: 8 }}>

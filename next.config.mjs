@@ -1,4 +1,5 @@
 const isDev = process.env.NODE_ENV !== "production";
+const isMobile = process.env.MOBILE_BUILD === "1";
 
 const csp = [
   "default-src 'self'",
@@ -20,36 +21,48 @@ const csp = [
 ].join("; ");
 
 /** @type {import('next').NextConfig} */
-export default {
+const base = {
   reactStrictMode: true,
-  env: { NEXT_PUBLIC_BUILD: (process.env.VERCEL_GIT_COMMIT_SHA || "dev").slice(0, 7) },
+  env: {
+    NEXT_PUBLIC_BUILD: (process.env.VERCEL_GIT_COMMIT_SHA || "dev").slice(0, 7),
+    NEXT_PUBLIC_OFFLINE: process.env.NEXT_PUBLIC_OFFLINE || "0",
+  },
   poweredByHeader: false,
   productionBrowserSourceMaps: false,
   compiler: { removeConsole: { exclude: ["error"] } },
-  async headers() {
-    return [
-      {
-        source: "/(.*)",
-        headers: [
-          { key: "Content-Security-Policy", value: csp },
-          { key: "X-Frame-Options", value: "DENY" },
-          { key: "X-Content-Type-Options", value: "nosniff" },
-          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
-          { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" },
-        ],
-      },
-    ];
-  },
+  ...(isMobile
+    ? {
+        output: "export",
+        trailingSlash: true,
+        images: { unoptimized: true },
+      }
+    : {}),
+};
+
+if (!isMobile) {
+  base.headers = async () => [
+    {
+      source: "/(.*)",
+      headers: [
+        { key: "Content-Security-Policy", value: csp },
+        { key: "X-Frame-Options", value: "DENY" },
+        { key: "X-Content-Type-Options", value: "nosniff" },
+        { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+        { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+        { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" },
+      ],
+    },
+  ];
   // The canonical host moved from the Geodesia domain to methodflow.alethevis.org.
   // If either legacy host is still attached to this deployment, send it to the new host
   // with a permanent redirect so search engines consolidate signals instead of splitting them.
-  async redirects() {
-    return ["methodflow.geodesia.online", "flowchart.geodesia.online"].map((host) => ({
+  base.redirects = async () =>
+    ["methodflow.geodesia.online", "flowchart.geodesia.online"].map((host) => ({
       source: "/:path*",
       has: [{ type: "host", value: host }],
       destination: "https://methodflow.alethevis.org/:path*",
       permanent: true,
     }));
-  },
-};
+}
+
+export default base;

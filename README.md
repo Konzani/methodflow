@@ -4,6 +4,8 @@ Methodology flowchart maker for theses and research papers.
 
 Live: **https://methodflow.alethevis.org**
 
+**Android:** a standalone, fully offline edition is built with Capacitor — see [docs/android.md](docs/android.md) for the build, signing and Play Store steps.
+
 A web tool that turns a research methodology paragraph into an editable, thesis-ready flowchart. Built for students, supervisors, and researchers who need PRISMA, CONSORT, quantitative, qualitative, and mixed-methods diagrams that export cleanly to Word, PDF, SVG, and LaTeX.
 
 ---

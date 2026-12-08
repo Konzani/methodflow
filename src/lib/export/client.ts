@@ -7,7 +7,33 @@ import { computeFit, contentBoxes, pageSizeMM, resolvePage, type PageSettings } 
 export const slug = (s: string) =>
   s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60) || "flowchart";
 
-export function download(b: Blob, name: string) {
+export async function download(b: Blob, name: string) {
+  // Capacitor WebView: anchor downloads are unreliable, so write the file into the app's
+  // Documents folder and open the Android share/save sheet instead.
+  const cap = (window as any).Capacitor;
+  if (cap?.isNativePlatform?.()) {
+    try {
+      const { Filesystem, Directory } = await import("@capacitor/filesystem");
+      const { Share } = await import("@capacitor/share");
+      const data = await new Promise<string>((resolve, reject) => {
+        const fr = new FileReader();
+        fr.onload = () => resolve(String(fr.result).split(",")[1] ?? "");
+        fr.onerror = () => reject(fr.error);
+        fr.readAsDataURL(b);
+      });
+      const safe = name.replace(/[^\w.\-]+/g, "-").slice(-120);
+      const file = await Filesystem.writeFile({
+        path: `MethodFlow/${Date.now()}-${safe}`,
+        data,
+        directory: Directory.Documents,
+        recursive: true,
+      });
+      await Share.share({ title: name, url: file.uri, dialogTitle: "Save or share your MethodFlow export" });
+      return;
+    } catch (e) {
+      console.error("[export] native save failed", e);
+    }
+  }
   const u = URL.createObjectURL(b);
   const a = document.createElement("a");
   a.href = u;

@@ -69,7 +69,7 @@ export default function Root({ children }: { children: React.ReactNode }) {
     <html lang="en" className={`${serif.variable} ${sans.variable}`}>
       <body>
         {children}
-        <Analytics />
+        {process.env.NEXT_PUBLIC_OFFLINE !== "1" && <Analytics />}
       </body>
     </html>
   );

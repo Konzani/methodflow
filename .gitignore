@@ -5,3 +5,13 @@ node_modules
 *.tsbuildinfo
 next-env.d.ts
 .vercel
+
+# Android / Capacitor build artifacts and secrets
+out/
+.mobile-aside/
+android/local.properties
+*.keystore
+.env.signing
+android/build/
+android/app/build/
+android/.gradle/
