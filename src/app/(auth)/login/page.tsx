@@ -41,18 +41,21 @@ export default function LoginPage() {
       setMsg(error.message);
       setLoading(false);
     } else {
-      router.push("/dashboard");
+      const next = typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("next") : null;
+      router.push(next && next.startsWith("/") && !next.startsWith("//") ? next : "/dashboard");
       router.refresh();
     }
   };
 
   return (
     <main className="wrap page" style={{ maxWidth: 400, marginTop: 100 }}>
-      <h1>Sign in to MethodFlow</h1>
+      <h1>Sign in or create an account</h1>
       
       {step === "email" ? (
         <>
-          <p style={{ color: "var(--graphite)" }}>Enter your email to receive a secure 6-digit login code.</p>
+          <p style={{ color: "var(--graphite)" }}>
+            Enter your email to receive a secure 6-digit code. New here? Verifying the code creates your MethodFlow account.
+          </p>
           
           <form onSubmit={handleSendEmail} style={{ display: "grid", gap: 12, marginTop: 24 }}>
             <label className="f">

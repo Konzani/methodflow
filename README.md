@@ -6,6 +6,8 @@ Live: **https://methodflow.geodesia.online**
 
 A web tool that turns a research methodology paragraph into an editable, thesis-ready flowchart. Built for students, supervisors, and researchers who need PRISMA, CONSORT, quantitative, qualitative, and mixed-methods diagrams that export cleanly to Word, PDF, SVG, and LaTeX.
 
+Pro users can also run a method and workflow through MiroFish/OASIS as a scenario stress-test. See [SIMULATION.md](SIMULATION.md) for the persisted, serverless-safe job model, Pro quotas, shared-secret engine authentication and deployment steps.
+
 ---
 
 ## What it does
