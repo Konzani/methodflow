@@ -1168,7 +1168,10 @@ function Inner() {
               style={{ display: "none" }}
             />
           </label>
-          <p className="note" style={{ marginTop: 8, fontSize: 11 }}>
+          <p className="note" style={{ marginTop: 10, marginBottom: 0, fontSize: 12, lineHeight: 1.4, textAlign: "center", color: "var(--graphite)" }}>
+            We never use your uploads to train AI models.
+          </p>
+          <p className="note" style={{ marginTop: 6, fontSize: 11 }}>
             <strong>Pro tip:</strong> Include sample size, instruments, and analysis methods in your text for the most accurate
             diagram.
           </p>

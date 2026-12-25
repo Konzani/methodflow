@@ -90,7 +90,7 @@ const FAQ = [
   },
   {
     q: "Is my text used to train models?",
-    a: "No. Your methodology text is processed to generate your diagram and is not used to train public models. Diagrams are stored in the cloud only when you explicitly save them.",
+    a: "No. Your methodology text and uploaded documents are processed to generate your diagram and are never used to train AI models. Diagrams are stored in the cloud only when you explicitly save them.",
   },
 ];
 

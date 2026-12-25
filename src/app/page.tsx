@@ -27,7 +27,7 @@ const FAQ = [
   ],
   [
     "Is my methodology text stored?",
-    "Text you submit is processed by MethodFlow AI to produce the diagram and is not kept in our database. If you click 'Save to Cloud', the finished diagram is stored securely on your account.",
+    "Text you submit is processed by MethodFlow AI to produce the diagram, is not kept in our database, and is never used to train AI models. If you click 'Save to Cloud', the finished diagram is stored securely on your account.",
   ],
 ];
 
