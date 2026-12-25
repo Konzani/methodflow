@@ -29,7 +29,7 @@ export default function Privacy() {
         <h2 style={{ fontSize: 22, margin: "28px 0 8px" }}>3. How We Use Your Information</h2>
         <ul style={{ color: "var(--graphite)", lineHeight: 1.6, paddingLeft: 20 }}>
           <li style={{ marginBottom: 8 }}>To provide, maintain, and secure our services.</li>
-          <li style={{ marginBottom: 8 }}>To process your prompts and generate flowchart diagrams. Prompts are processed securely by the MethodFlow AI service and are <strong>not</strong> used to train public models.</li>
+          <li style={{ marginBottom: 8 }}>To process your prompts and generate flowchart diagrams. Prompts and uploaded documents are processed securely by the MethodFlow AI service and are <strong>never used to train AI models</strong>.</li>
           <li style={{ marginBottom: 8 }}>To communicate with you regarding support or account updates.</li>
         </ul>
 
